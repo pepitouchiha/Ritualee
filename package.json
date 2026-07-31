@@ -8,26 +8,22 @@
   "engines": {
     "node": ">=22"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "npm run dev -w @ritualee/api",
-    "dev:web": "npm run dev -w @ritualee/web",
-    "build": "npm run build -w @ritualee/shared && npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"pnpm -F @ritualee/api dev\" \"pnpm -F @ritualee/web dev\"",
+    "dev:api": "pnpm -F @ritualee/api dev",
+    "dev:web": "pnpm -F @ritualee/web dev",
+    "build": "pnpm -F @ritualee/shared build",
+    "typecheck": "pnpm -r run typecheck",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run test --workspaces --if-present",
+    "test": "pnpm -r run test",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:migrate": "npm run db:migrate -w @ritualee/api",
-    "db:seed": "npm run db:seed -w @ritualee/api",
-    "db:reset": "npm run db:reset -w @ritualee/api"
+    "db:migrate": "pnpm -F @ritualee/api db:migrate",
+    "db:seed": "pnpm -F @ritualee/api db:seed",
+    "db:reset": "pnpm -F @ritualee/api db:reset"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
@@ -40,5 +36,6 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.0",
     "vitest": "^2.1.8"
-  }
+  },
+  "packageManager": "pnpm@11.17.0+sha512.cca3cea332ad254bb84145f966d19f4879615210346fc92c79a047f23a0d7b3cca3c3792f0076ba1f1831d277efbcf0a9119b31a9a60eca7fb3d6231f331ef72"
 }

@@ -6,9 +6,9 @@
   "main": "./dist/index.js",
   "scripts": {
     "build:shared": "tsc -p ../../packages/shared/tsconfig.json",
-    "predev": "npm run build:shared",
+    "predev": "pnpm run build:shared",
     "dev": "tsx watch src/index.ts",
-    "prebuild": "npm run build:shared",
+    "prebuild": "pnpm run build:shared",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.typecheck.json",
@@ -19,7 +19,7 @@
     "db:reset": "tsx src/db/reset.ts"
   },
   "dependencies": {
-    "@ritualee/shared": "*",
+    "@ritualee/shared": "workspace:*",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",

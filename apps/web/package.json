@@ -5,19 +5,19 @@
   "type": "module",
   "description": "Storefront y panel de administracion de Ritualee (Vue 3 + Vite)",
   "scripts": {
-    "prepare:deps": "npm run build -w @ritualee/shared && node scripts/sync-fonts.mjs",
-    "predev": "npm run prepare:deps",
+    "prepare:deps": "pnpm -F @ritualee/shared build && node scripts/sync-fonts.mjs",
+    "predev": "pnpm run prepare:deps",
     "dev": "vite",
-    "prebuild": "npm run prepare:deps",
+    "prebuild": "pnpm run prepare:deps",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "pretest": "npm run prepare:deps",
+    "pretest": "pnpm run prepare:deps",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ritualee/shared": "*",
+    "@ritualee/shared": "workspace:*",
     "pinia": "^2.3.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"

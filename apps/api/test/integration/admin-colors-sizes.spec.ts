@@ -2,6 +2,7 @@ import type { ColorDto, SizeDto } from '@ritualee/shared';
 import { beforeEach, expect, it } from 'vitest';
 
 import { createApp } from '../../src/app.js';
+import { loginRateLimit } from '../../src/modules/auth/auth.routes.js';
 import {
   findSeedCategory,
   findSeedSize,
@@ -18,6 +19,7 @@ const app = createApp();
 
 let agent: AdminAgent;
 beforeEach(async () => {
+  loginRateLimit.reset();
   agent = await loginAsAdmin(app);
 });
 
@@ -25,24 +27,24 @@ describeDb('CRUD de colores (admin)', () => {
   it('crea, edita y lista con el hex normalizado', async () => {
     const created = await agent
       .post('/api/v1/admin/colors')
-      .send({ name: 'Rosa Palo', hex: '#DFB1BE', position: 3 });
+      .send({ name: 'Verde Salvia', hex: '#A8C3A0', position: 3 });
 
     expect(created.status).toBe(201);
     const color = created.body as ColorDto;
-    expect(color.slug).toBe('rosa-palo');
-    expect(color.hex).toBe('#dfb1be');
+    expect(color.slug).toBe('verde-salvia');
+    expect(color.hex).toBe('#a8c3a0');
     expect(color.hexSecondary).toBeNull();
 
     const patched = await agent
       .patch(`/api/v1/admin/colors/${color.id}`)
-      .send({ hexSecondary: '#F4EFE9' });
+      .send({ hexSecondary: '#C9BFA9' });
 
     expect(patched.status).toBe(200);
-    expect(patched.body.hexSecondary).toBe('#f4efe9');
-    expect(patched.body.name).toBe('Rosa Palo');
+    expect(patched.body.hexSecondary).toBe('#c9bfa9');
+    expect(patched.body.name).toBe('Verde Salvia');
 
     const list = (await agent.get('/api/v1/admin/colors')).body as ColorDto[];
-    expect(list.some((item) => item.slug === 'rosa-palo')).toBe(true);
+    expect(list.some((item) => item.slug === 'verde-salvia')).toBe(true);
   });
 
   it('rechaza un hex invalido con 400 VALIDATION_ERROR', async () => {

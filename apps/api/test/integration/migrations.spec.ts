@@ -37,13 +37,14 @@ describeDb('migraciones y seed', () => {
     );
   });
 
-  it('instala los tres constraint triggers de D9', async () => {
+  it('instala los cuatro constraint triggers de D9', async () => {
     const result = await pool.query<{ tgname: string }>(
       `SELECT tgname FROM pg_trigger WHERE NOT tgisinternal AND tgname LIKE '%size_group%'`,
     );
     expect(result.rows.map((row) => row.tgname).sort()).toEqual([
       'trg_category_size_group',
       'trg_product_category_size_group',
+      'trg_size_group_change',
       'trg_variant_size_group',
     ]);
   });

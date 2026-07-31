@@ -3,6 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { createApp } from '../../src/app.js';
 import { pool } from '../../src/db/pool.js';
+import { loginRateLimit } from '../../src/modules/auth/auth.routes.js';
 import {
   findSeedCategory,
   findSeedSize,
@@ -19,6 +20,7 @@ const app = createApp();
 
 let agent: AdminAgent;
 beforeEach(async () => {
+  loginRateLimit.reset();
   agent = await loginAsAdmin(app);
 });
 
@@ -238,6 +240,29 @@ describeDb('D9 — grupos de talla', () => {
     await expect(
       pool.query('UPDATE categories SET size_group = $1 WHERE id = $2', ['ropa', pantuflas.id]),
     ).rejects.toMatchObject({ code: '23514' });
+  });
+
+  it('red de seguridad: el TRIGGER rechaza cambiar el grupo de una talla por SQL directo', async () => {
+    const pijamas = await findSeedCategory('pijamas');
+    const tallaM = await findSeedSize('M');
+    const color = await makeColor();
+
+    const product = await makeProduct({ categoryId: pijamas.id });
+    await makeVariant({ productId: product.id, sizeId: tallaM.id, colorId: color.id });
+
+    // Cambiar M de 'ropa' a 'calzado' deja la variante inconsistente.
+    await expect(
+      pool.query('UPDATE sizes SET size_group = $1 WHERE id = $2', ['calzado', tallaM.id]),
+    ).rejects.toMatchObject({ code: '23514' });
+
+    // Sin variantes afectadas, el cambio sí procede.
+    const tallaXL = await findSeedSize('XL');
+    await expect(
+      pool.query('UPDATE sizes SET size_group = $1 WHERE id = $2', ['calzado', tallaXL.id]),
+    ).resolves.toMatchObject({ rowCount: 1 });
+
+    // Restaurar para que los tests siguientes no se rompan.
+    await pool.query("UPDATE sizes SET size_group = 'ropa' WHERE id = $1", [tallaXL.id]);
   });
 
   it('GET /admin/sizes?forCategory devuelve solo el grupo de la categoria mas la unica', async () => {
