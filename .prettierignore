@@ -1,0 +1,8 @@
+node_modules
+dist
+.claude
+coverage
+apps/api/uploads
+apps/web/public/fonts
+docs
+*.pdf

@@ -1,0 +1,27 @@
+# PostgreSQL 16 para desarrollo local.
+# Las credenciales salen de `.env` (copia `.env.example`). Nada hardcodeado.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ritualee-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?define POSTGRES_DB en .env}
+      # Sin esto, un contenedor recreado hereda la colacion del host.
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8'
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - ritualee_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  ritualee_pgdata:
+    name: ritualee_pgdata

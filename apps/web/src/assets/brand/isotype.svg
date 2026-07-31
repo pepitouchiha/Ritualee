@@ -1,0 +1,21 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  role="img"
+  aria-label="Isotipo de Ritualeé"
+  fill="none"
+>
+  <!-- PLACEHOLDER: reemplazar con el vector oficial exportado del manual de identidad (pág. 5, 6 y 8) -->
+  <!--
+    Isotipo provisional (Q8 del plan): figura floral de 4 pétalos, líneas
+    orgánicas y minimalistas, SIN relleno, como describe el manual. El color
+    lo hereda del contexto con `stroke="currentColor"`.
+  -->
+  <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 32c0-10 5-16 12-16s10 6 6 11-12 5-18 5Z" />
+    <path d="M32 32c10 0 16 5 16 12s-6 10-11 6-5-12-5-18Z" />
+    <path d="M32 32c0 10-5 16-12 16s-10-6-6-11 12-5 18-5Z" />
+    <path d="M32 32c-10 0-16-5-16-12s6-10 11-6 5 12 5 18Z" />
+    <circle cx="32" cy="32" r="1.6" />
+  </g>
+</svg>

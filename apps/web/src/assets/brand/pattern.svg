@@ -1,0 +1,36 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 240 240"
+  width="240"
+  height="240"
+  role="presentation"
+  aria-hidden="true"
+  fill="none"
+>
+  <!-- PLACEHOLDER: reemplazar con el vector oficial exportado del manual de identidad (pág. 5, 6 y 8) -->
+  <!--
+    Patrón de repetición del isotipo en rosa claro (#efd3e0) sobre blanco,
+    escala grande y baja opacidad. Se usa SOLO como textura de fondo en
+    secciones vacías o hero secundario: nunca detrás de párrafos, para no
+    comprometer el contraste (manual de marca + riesgo R9).
+  -->
+  <defs>
+    <g id="rt-petal" stroke="#efd3e0" stroke-width="2" stroke-linecap="round">
+      <path d="M32 32c0-10 5-16 12-16s10 6 6 11-12 5-18 5Z" />
+      <path d="M32 32c10 0 16 5 16 12s-6 10-11 6-5-12-5-18Z" />
+      <path d="M32 32c0 10-5 16-12 16s-10-6-6-11 12-5 18-5Z" />
+      <path d="M32 32c-10 0-16-5-16-12s6-10 11-6 5 12 5 18Z" />
+    </g>
+  </defs>
+
+  <g opacity="0.55">
+    <use href="#rt-petal" x="0" y="0" />
+    <use href="#rt-petal" x="120" y="60" />
+    <use href="#rt-petal" x="0" y="120" />
+    <use href="#rt-petal" x="120" y="-60" />
+    <use href="#rt-petal" x="240" y="0" />
+    <use href="#rt-petal" x="240" y="120" />
+    <use href="#rt-petal" x="0" y="240" />
+    <use href="#rt-petal" x="120" y="180" />
+  </g>
+</svg>

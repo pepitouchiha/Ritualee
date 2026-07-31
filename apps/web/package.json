@@ -1,0 +1,38 @@
+{
+  "name": "@ritualee/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Storefront y panel de administracion de Ritualee (Vue 3 + Vite)",
+  "scripts": {
+    "prepare:deps": "npm run build -w @ritualee/shared && node scripts/sync-fonts.mjs",
+    "predev": "npm run prepare:deps",
+    "dev": "vite",
+    "prebuild": "npm run prepare:deps",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "pretest": "npm run prepare:deps",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@ritualee/shared": "*",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@fontsource/bodoni-moda": "^5.1.0",
+    "@fontsource/questrial": "^5.1.0",
+    "@types/node": "^22.10.2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vitest/coverage-v8": "^2.1.8",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.8",
+    "vue-tsc": "^2.2.0"
+  }
+}

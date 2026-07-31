@@ -1,0 +1,88 @@
+/**
+ * Tokens de marca de Ritualeé.
+ * Fuente de verdad: `docs/brand/identidad-ritualee.md`. Los hex de la paleta
+ * se transcriben literalmente del manual; no se inventan variantes nuevas.
+ */
+
+:root {
+  /* --- Paleta cromatica del manual (con su Pantone de referencia) -------- */
+  --rt-rose-100: #efd3e0; /* 705 C — fondos suaves, secciones alternas, chips */
+  --rt-rose-200: #dfb1be; /* 699 C — bordes, superficies, hover suave */
+  /* --rt-rose-400 NO se usa para texto ni iconos informativos: 2.8:1 sobre blanco, no cumple WCAG AA */
+  --rt-rose-400: #d18498; /* 700 C — DECORATIVO: fondos, bordes, trazos */
+  --rt-wine-600: #a25066; /* 7606 C — color primario: 5.4:1 sobre blanco */
+  --rt-white: #ffffff;
+  --rt-black: #000000;
+  /* Q8 del plan: el manual no da hex del dorado. Supuesto a confirmar. */
+  --rt-gold: #c9a227; /* solo detalles decorativos, nunca texto */
+
+  /* --- Tokens semanticos ------------------------------------------------- */
+  --rt-color-text: #1a1a1a;
+  --rt-color-text-muted: #5b5158;
+  --rt-color-text-on-primary: var(--rt-white);
+  --rt-color-primary: var(--rt-wine-600);
+  --rt-color-primary-hover: #8a4256; /* oscurecido; NUNCA aclarar a rose-400 */
+  --rt-color-primary-active: #733849;
+  --rt-color-danger: #a4243b;
+  --rt-color-success: #2f6b4e;
+  --rt-color-focus: var(--rt-wine-600);
+
+  --rt-surface: var(--rt-white);
+  --rt-surface-soft: var(--rt-rose-100);
+  --rt-surface-muted: #faf7f8;
+  --rt-border: var(--rt-rose-200);
+  --rt-border-subtle: #ece2e6;
+
+  /* --- Espaciado (base 4 px). El manual respira mucho: escala generosa. --- */
+  --rt-space-1: 0.25rem; /* 4 */
+  --rt-space-2: 0.5rem; /* 8 */
+  --rt-space-3: 0.75rem; /* 12 */
+  --rt-space-4: 1rem; /* 16 */
+  --rt-space-5: 1.5rem; /* 24 */
+  --rt-space-6: 2rem; /* 32 */
+  --rt-space-7: 2.5rem; /* 40 */
+  --rt-space-8: 4rem; /* 64  — separacion entre secciones */
+  --rt-space-9: 5rem; /* 80 */
+  --rt-space-10: 6rem; /* 96  — secciones del storefront */
+
+  /* --- Radios: muy generosos en chips y badges, moderados en tarjetas ----- */
+  --rt-radius-sm: 4px;
+  --rt-radius-md: 10px;
+  --rt-radius-lg: 18px;
+  --rt-radius-pill: 999px;
+
+  /* --- Sombras muy suaves: la marca no usa bordes duros ------------------- */
+  --rt-shadow-sm: 0 1px 2px rgb(26 26 26 / 4%);
+  --rt-shadow-md: 0 6px 24px rgb(162 80 102 / 8%);
+  --rt-shadow-lg: 0 18px 48px rgb(26 26 26 / 10%);
+
+  /* --- Tipografia -------------------------------------------------------- */
+  --rt-font-display: 'Bodoni Moda', 'Didot', 'Times New Roman', serif;
+  --rt-font-body: 'Questrial', 'Century Gothic', 'Segoe UI', system-ui, sans-serif;
+
+  --rt-text-xs: 0.75rem;
+  --rt-text-sm: 0.875rem;
+  --rt-text-base: 1rem;
+  --rt-text-lg: 1.125rem;
+  --rt-text-xl: 1.375rem;
+  --rt-text-2xl: 1.75rem;
+  --rt-text-3xl: 2.25rem;
+  --rt-text-4xl: 3rem;
+
+  --rt-tracking-wide: 0.08em;
+  --rt-tracking-wider: 0.18em;
+
+  /* --- Layout ------------------------------------------------------------ */
+  --rt-container: 1200px;
+  --rt-container-narrow: 880px;
+  --rt-header-height: 72px;
+
+  /* --- Movimiento -------------------------------------------------------- */
+  --rt-transition: 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rt-transition: 0ms;
+  }
+}

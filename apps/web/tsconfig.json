@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // `tsconfig.base.json` fija `lib: ["ES2023"]` SIN DOM a proposito, para
+    // que `packages/shared` no pueda tocar `window` ni `document`. El
+    // storefront si vive en el navegador, asi que aqui se amplia.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+
+    // Vite resuelve los modulos como un bundler, no como Node.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "jsx": "preserve",
+    "useDefineForClassFields": true,
+
+    "types": ["vite/client", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["node_modules", "dist", "coverage"]
+}

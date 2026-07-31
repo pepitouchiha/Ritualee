@@ -1,0 +1,28 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 420 64"
+  role="img"
+  aria-label="Ritualeé"
+  fill="none"
+>
+  <!-- PLACEHOLDER: reemplazar con el vector oficial exportado del manual de identidad (pág. 5, 6 y 8) -->
+  <!--
+    Wordmark tipográfico provisional (Q8 del plan): «RITUALEÉ» compuesto en
+    Bodoni Moda con tracking amplio. Hereda el color del contexto vía
+    `fill="currentColor"`, para que funcione en vino sobre fondos claros y en
+    blanco sobre fondos rosa medio o vino, como exige el manual.
+    El texto se deja como <text> a propósito: al no existir el trazado real de
+    la `R` caligráfica enlazada, convertirlo a paths sería inventar la marca.
+  -->
+  <text
+    x="0"
+    y="46"
+    fill="currentColor"
+    font-family="'Bodoni Moda', 'Didot', 'Times New Roman', serif"
+    font-size="46"
+    font-weight="400"
+    letter-spacing="9"
+  >
+    RITUALEÉ
+  </text>
+</svg>

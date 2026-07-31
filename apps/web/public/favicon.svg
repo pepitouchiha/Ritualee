@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- PLACEHOLDER: reemplazar con el vector oficial exportado del manual de identidad (pág. 5, 6 y 8) -->
+  <rect width="64" height="64" rx="14" fill="#ffffff" />
+  <g stroke="#a25066" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 32c0-9 4.5-14.5 11-14.5s9 5.5 5.5 10S37.5 32 32 32Z" />
+    <path d="M32 32c9 0 14.5 4.5 14.5 11s-5.5 9-10 5.5S32 37.5 32 32Z" />
+    <path d="M32 32c0 9-4.5 14.5-11 14.5s-9-5.5-5.5-10S26.5 32 32 32Z" />
+    <path d="M32 32c-9 0-14.5-4.5-14.5-11s5.5-9 10-5.5S32 26.5 32 32Z" />
+  </g>
+</svg>

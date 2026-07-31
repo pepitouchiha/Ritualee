@@ -1,0 +1,33 @@
+# dependencias
+node_modules/
+
+# compilados
+dist/
+*.tsbuildinfo
+
+# entorno (el ejemplo SI se versiona)
+.env
+.env.*
+!.env.example
+
+# imagenes subidas desde el panel
+apps/api/uploads/
+# imagenes generadas por los tests de integracion
+apps/api/uploads-test/
+
+# tests
+coverage/
+
+# herramientas y editores
+.claude/
+.vite/
+.vitest/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
+
+# sistema operativo
+.DS_Store
+Thumbs.db
