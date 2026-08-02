@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
+import isotype from '@/assets/brand/isotype.svg';
 import wordmark from '@/assets/brand/wordmark.svg';
 import AppContainer from '@/components/layout/AppContainer.vue';
 import { useAsync } from '@/composables/useAsync';
@@ -44,7 +45,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onDocumentKeydown)
   <header class="header">
     <AppContainer class="header__inner">
       <RouterLink to="/" class="header__brand" aria-label="Ritualeé — ir al inicio">
-        <img :src="wordmark" alt="Ritualeé" class="header__wordmark" width="180" height="28" />
+        <img :src="isotype" alt="" class="header__isotype" width="34" height="34" />
+        <img :src="wordmark" alt="Ritualeé" class="header__wordmark" width="122" height="28" />
       </RouterLink>
 
       <button
@@ -115,9 +117,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onDocumentKeydown)
 .header__brand {
   display: flex;
   align-items: center;
-  /* El wordmark hereda este color: vino sobre fondo claro. */
-  color: var(--rt-wine-600);
+  /* Lockup isotipo + logotipo (pag. 8 del manual, "isotipo a la izquierda"):
+     el icono mide ~1.23x la altura del wordmark y el hueco entre ambos es
+     ~14% del ancho del icono, medido sobre el propio manual. */
+  gap: 5px;
   margin-right: auto;
+}
+
+.header__isotype {
+  height: 34px;
+  width: auto;
 }
 
 .header__wordmark {

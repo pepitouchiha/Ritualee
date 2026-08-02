@@ -1,8 +1,8 @@
 # Catálogo público y pedido por WhatsApp (entrega 1)
 
 **Estado:** propuesto
-**Fecha:** 2026-07-30
-**Revisión:** 3 — enmiendas de mantenimiento documental post-implementación (`CategoryDto.isActive`, versión real de Vite, cobertura real de `whatsapp.ts`) y un hueco de diseño detectado en D9, dejado como propuesta sin aprobar. Ver «Cambios de la revisión 3» al final.
+**Fecha:** 2026-08-01
+**Revisión:** 4 — Q8 resuelta: la marca exportó los vectores oficiales del logotipo e isotipo, ya integrados (ver FE-16, R6). Revisión 3: enmiendas de mantenimiento documental post-implementación (`CategoryDto.isActive`, versión real de Vite, cobertura real de `whatsapp.ts`) y un hueco de diseño detectado en D9, dejado como propuesta sin aprobar. Ver «Cambios de la revisión 3» al final.
 **Agentes:** ambos (backend-coder + frontend-coder)
 
 ---
@@ -20,7 +20,7 @@ Q1–Q4 fueron **resueltas por el usuario** (revisión 2) y se conservan en la t
 | Q5 | **¿El mensaje menciona envío / ciudad / costo de envío?** | ✅ **Resuelta** (implícita en Q4, rev. 2) | **No.** El envío se acuerda por chat. El mensaje termina en el total de productos. | Añadir bloque opcional al final del mensaje. |
 | Q6 | **¿Más de una administradora?** | ⏳ Abierta | **Una sola** cuenta, creada por seed desde `ADMIN_EMAIL` / `ADMIN_PASSWORD`. La tabla soporta N usuarios pero no hay UI de gestión de usuarios en v1. | La tabla ya lo soporta; solo falta UI. |
 | Q7 | **Hex exacto del dorado de marca** | ⏳ Abierta | `#c9a227` como token `--rt-gold`, usado solo en detalles decorativos (nunca texto). Ya marcado como supuesto en el manual extraído. | Cambio de una variable CSS. |
-| Q8 | **Assets vectoriales del logotipo/isotipo** | ⏳ Abierta | No están exportados del PDF. Se usa un **wordmark tipográfico** en Bodoni Moda + un isotipo SVG placeholder. | Reemplazo de 2 archivos SVG. Ver FE-16 y Riesgos. |
+| Q8 | **Assets vectoriales del logotipo/isotipo** | ✅ **Resuelta** (usuario) | La marca exportó los vectores oficiales (`LOGO RITUALEE_{BLANCO,NEGRO,ROSA}.svg`, `ISOTIPO_{BLANCO,COLOR,NEGRO}.svg`). Reemplazan los placeholders de FE-16 en `wordmark.svg`, `isotype.svg` y `pattern.svg`; el color va fijo en el propio SVG (no `currentColor`) porque estos archivos se referencian con `<img src>`, que aísla el documento del CSS de la página. | Ninguno: ya integrado. |
 | Q9 | **Dominio público y hosting** | ⏳ Abierta | Fuera de alcance de esta entrega. Todo corre en local (`docker compose` + dos dev servers). | Entrega 2. |
 | Q10 | **¿Las pantuflas se venden por talla individual (35, 36…) o por rango (35-36, 37-38)?** | ⏳ Abierta (nueva en rev. 2) | Se siembran tallas individuales **35 a 40**. Si la marca vende por rangos, la administradora crea `35-36`, `37-38`, `39-40` desde el panel (grupo `calzado`) y borra las que no use: **cero código**. | Ninguno. Es dato editable. |
 
@@ -155,13 +155,11 @@ Regla adoptada: `PATCH /admin/products/:id` que cambie `categoryId` a una catego
 
 Simétricamente: cambiar `categories.size_group` de una categoría que ya tiene productos con variantes incompatibles falla con el mismo `409`.
 
-**Defensa en profundidad.** La validación vive en el servicio (para dar un 409 con mensaje útil), pero además se instala un **trigger** en la base de datos como red de seguridad, porque hay tres caminos de escritura distintos que pueden romper la invariante (insertar/actualizar variante, cambiar la categoría del producto, cambiar el grupo de la categoría). El trigger levanta `SQLSTATE 23514`, que el error handler traduce a `409 INCOMPATIBLE_SIZE_GROUP`.
+**Defensa en profundidad.** La validación vive en el servicio (para dar un 409 con mensaje útil), pero además se instala un **trigger** en la base de datos como red de seguridad, porque hay **cuatro** caminos de escritura distintos que pueden romper la invariante (insertar/actualizar variante, cambiar la categoría del producto, cambiar el grupo de la categoría, cambiar el grupo de una talla). El trigger levanta `SQLSTATE 23514`, que el error handler traduce a `409 INCOMPATIBLE_SIZE_GROUP`.
 
-> **Hueco detectado en la revisión 3 — cuarto camino de escritura sin trigger.** Los tres triggers de arriba cubren variante, categoría del producto y grupo de la categoría, pero existe un **cuarto camino que este diseño no contempló**: `UPDATE sizes SET size_group = ...`, es decir, cambiar el grupo de una **talla** (no de una categoría). No hay ningún trigger sobre la tabla `sizes`, así que una escritura SQL directa contra esa tabla puede dejar variantes inconsistentes sin que Postgres lo impida.
+> **Hueco detectado en la revisión 3, cerrado en la revisión 4.** Los primeros tres triggers cubrían variante, categoría del producto y grupo de la categoría, pero dejaban un **cuarto camino sin proteger a nivel de base de datos**: `UPDATE sizes SET size_group = ...`, es decir, cambiar el grupo de una **talla**. Por la API la invariante ya se sostenía (`PATCH /admin/sizes/:id` pasa por `findConflictsIfSizeGroupChanges`, BE-14), pero una escritura SQL directa a `sizes` podía romperla sin que Postgres lo impidiera.
 >
-> **Qué queda protegido hoy y qué no.** Por la API la invariante **sí se sostiene**: el endpoint `PATCH /admin/sizes/:id` pasa por `findConflictsIfSizeGroupChanges` (tarea BE-14), que comprueba los conflictos antes de escribir y responde `409 INCOMPATIBLE_SIZE_GROUP`. Lo que falta es la **defensa en profundidad a nivel de base de datos** que sí existe para los otros tres caminos: cualquier escritura a `sizes` que se salte el servicio (una migración futura, un script de mantenimiento, un `psql` directo) puede romper la invariante sin que la base de datos lo note.
->
-> **Propuesta, no aprobada:** un cuarto constraint trigger sobre `sizes`, reutilizando `assert_variant_size_group()` con una rama adicional para `TG_TABLE_NAME = 'sizes'`. Ver tarea propuesta **BE-18** (al final de «Tareas — Backend», marcada explícitamente como no aprobada) y el riesgo **R16**. Esto no está aprobado por el usuario; queda documentado para que decida si lo quiere en esta entrega o lo acepta como límite conocido.
+> **Resuelto:** el cuarto constraint trigger (`trg_size_group_change`, migración `002_size_group_sizes_trigger.sql`) ya está en `main` — ver tarea **BE-18** (al final de «Tareas — Backend») y el riesgo **R16**.
 
 ### D7 — Autenticación por cookie httpOnly
 
@@ -418,7 +416,7 @@ CREATE CONSTRAINT TRIGGER trg_category_size_group
 
 Son triggers `AFTER` (no `BEFORE`) para poder consultar el estado ya escrito de la fila. El `SQLSTATE 23514` se traduce en el error handler a `409 INCOMPATIBLE_SIZE_GROUP`. El trigger es la **red de seguridad**; el mensaje útil para la administradora lo produce la validación del servicio (BE-12/BE-13), que se ejecuta antes.
 
-> Son exactamente **estos tres** triggers, y no hay un cuarto sobre `sizes`. Eso es un hueco detectado en la revisión 3 (`UPDATE sizes SET size_group = ...` no está protegido a nivel de base de datos, solo por el servicio) — ver la nota en D9 y la propuesta **BE-18**.
+> Estos son los tres triggers de `001_init.sql`. Un cuarto trigger, `trg_size_group_change` sobre `sizes` (cierra el hueco detectado en la revisión 3: `UPDATE sizes SET size_group = ...` por SQL directo), se añadió en la migración `002_size_group_sizes_trigger.sql` — ver D9 y la tarea **BE-18**.
 
 ### `product_images`
 
@@ -1074,26 +1072,17 @@ Justificación: `window.open()` disparado tras un `await` (por ejemplo, después
 - Pasos exactos: copiar `.env.example` a `.env`, `docker compose up -d`, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. Tabla de variables de entorno. Cómo cambiar el número de WhatsApp (Q1).
 - **Aceptación:** una persona sin contexto levanta el backend siguiendo solo el README.
 
-### BE-18 — PROPUESTA, NO APROBADA — Cuarto constraint trigger sobre `sizes` (hallazgo D9 de la revisión 3)
+### BE-18 — ✅ Ejecutado — Cuarto constraint trigger sobre `sizes` (hallazgo D9 de la revisión 3)
 
-> **No ejecutar sin aprobación explícita del usuario.** Esta tarea no forma parte del alcance aprobado; se registra aquí para que el usuario decida si la quiere en esta entrega o acepta el límite conocido descrito en D9.
+> Ejecutado y en `main` (migración `002_size_group_sizes_trigger.sql`, commit "pnpm migration + Docker + D9 trigger final"). Se deja el contexto original de la propuesta como registro de la decisión.
 
-**Contexto:** los tres constraint triggers de D9 (`trg_variant_size_group`, `trg_product_category_size_group`, `trg_category_size_group`) no cubren `UPDATE sizes SET size_group = ...`. Hoy esa invariante solo se protege en la capa de servicio (`findConflictsIfSizeGroupChanges`, BE-14); una escritura SQL directa a `sizes` puede dejar variantes inconsistentes sin que la base de datos lo impida.
+**Contexto:** los tres constraint triggers de D9 (`trg_variant_size_group`, `trg_product_category_size_group`, `trg_category_size_group`) no cubrían `UPDATE sizes SET size_group = ...`. Antes de esta migración esa invariante solo se protegía en la capa de servicio (`findConflictsIfSizeGroupChanges`, BE-14); una escritura SQL directa a `sizes` podía dejar variantes inconsistentes sin que la base de datos lo impidiera.
 
-**Archivos (si se aprueba):** nueva migración `apps/api/db/migrations/002_size_group_sizes_trigger.sql`.
+**Archivos:** `apps/api/db/migrations/002_size_group_sizes_trigger.sql`.
 
-- Ampliar `assert_variant_size_group()` con una rama adicional en el `WHERE ... OR (...)` para `TG_TABLE_NAME = 'sizes'`, uniendo por `s.id = NEW.id` (en vez de por variante, producto o categoría):
-  ```sql
-  (TG_TABLE_NAME = 'sizes' AND s.id = NEW.id)
-  ```
-- Añadir el trigger:
-  ```sql
-  CREATE CONSTRAINT TRIGGER trg_size_group_change
-    AFTER UPDATE OF size_group ON sizes
-    DEFERRABLE INITIALLY IMMEDIATE
-    FOR EACH ROW EXECUTE FUNCTION assert_variant_size_group();
-  ```
-- **Aceptación (si se aprueba):** test de integración que ejecuta `UPDATE sizes SET size_group = 'calzado' WHERE code = 'M'` **por SQL directo, saltándose el servicio**, cuando existe una variante de una categoría `ropa` (p. ej. Pijamas) con esa talla, y verifica que Postgres lo rechaza con `SQLSTATE 23514` → `409 INCOMPATIBLE_SIZE_GROUP` en el error handler. Test complementario: el mismo `UPDATE` sin variantes afectadas por el cambio debe seguir funcionando sin error.
+- Amplía `assert_variant_size_group()` con una rama adicional en el `WHERE ... OR (...)` para `TG_TABLE_NAME = 'sizes'`, uniendo por `s.id = NEW.id` (en vez de por variante, producto o categoría).
+- Añade el trigger `trg_size_group_change` (`AFTER UPDATE OF size_group ON sizes`).
+- **Aceptación (verificada):** `apps/api/test/integration/size-group.spec.ts` ejecuta `UPDATE sizes SET size_group = ...` por SQL directo, saltándose el servicio, y confirma que Postgres lo rechaza con `SQLSTATE 23514` → `409 INCOMPATIBLE_SIZE_GROUP` cuando deja variantes inconsistentes, y que el mismo `UPDATE` sin variantes afectadas sigue funcionando.
 
 ---
 
@@ -1224,11 +1213,13 @@ Justificación: `window.open()` disparado tras un `await` (por ejemplo, después
 - Tests de componente (vitest + `@vue/test-utils`) para `ProductCard`, `VariantSelector`, `CartLineItem` y `WhatsAppCheckoutButton`.
 - **Aceptación:** `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` en verde en `apps/web`; navegación completa del storefront solo con teclado; sin `console.log` en el código entregado.
 
-### FE-16 — Assets de marca (placeholder documentado)
+### FE-16 — Assets de marca ✅ resuelto con los vectores oficiales
+
 **Archivos:** `apps/web/src/assets/brand/{wordmark.svg,isotype.svg,pattern.svg}`, `apps/web/public/favicon.svg`.
-- Mientras no existan los vectores oficiales exportados del PDF (Q8), crear: wordmark tipográfico `RITUALEÉ` en Bodoni Moda con tracking amplio, un isotipo floral simplificado de 4 pétalos con trazo (sin relleno) y un patrón de repetición a baja opacidad.
-- Cada SVG lleva un comentario `<!-- PLACEHOLDER: reemplazar con el vector oficial exportado del manual de identidad (pág. 5, 6 y 8) -->`.
-- **Aceptación:** el header muestra el wordmark en `--rt-wine-600` y en blanco sobre fondos vino; el favicon se ve correctamente; los tres archivos contienen el comentario de placeholder.
+- Los placeholders (wordmark tipográfico en Bodoni Moda, isotipo de 4 trazos sin relleno) se reemplazaron por el vector oficial exportado del manual (Q8, resuelta): `wordmark.svg` e `isotype.svg` llevan el trazado real (la `R` caligráfica y la figura floral de 4 pétalos entrelazados), y `pattern.svg` tesela el isotipo real en vez del sustituto.
+- El header (`AppHeader.vue`) usa el lockup horizontal "isotipo a la izquierda + logotipo" de la página 8 del manual, con las proporciones medidas del propio PDF (icono ≈1.23× la altura del wordmark, hueco ≈14% del ancho del icono).
+- `favicon.svg` sigue siendo el placeholder: la marca no exportó un favicon dedicado. Reemplazo trivial cuando llegue.
+- **Aceptación:** el header muestra el lockup real en `--rt-wine-600`; `ProductCard.vue` y `ProductGallery.vue` usan el isotipo como marca de agua (`.rt-media-placeholder`) en vez de un bloque vacío cuando el producto no tiene foto.
 
 ---
 
@@ -1286,7 +1277,7 @@ Fuera de alcance: e2e con navegador. El flujo crítico (texto y URL del mensaje)
 | R3 | **URL de WhatsApp demasiado larga** en carritos grandes; algunos clientes Android truncan la query. | Medio | Modos `compact` y `truncated` con umbral de 1900 caracteres y tests dedicados. |
 | R4 | **`URLSearchParams` codifica el espacio como `+`** y aparece literal en el chat. Es el error clásico de esta integración. | Medio | Prohibido explícitamente en el plan; hay un test que falla si la URL contiene `+` como separador de palabras. |
 | R5 | **Bloqueo de popups / pérdida de gesto de usuario** si el CTA usa `window.open` tras un `await`. | Medio | El CTA es un `<a href>` precomputado. Además, bloque de fallback con «Copiar mensaje». |
-| R6 | **Assets vectoriales del logo no exportados (Q8).** | Medio (imagen de marca) | Placeholders marcados con comentario en el SVG y tarea FE-16 explícita. Reemplazo trivial cuando lleguen. |
+| R6 | ~~**Assets vectoriales del logo no exportados (Q8).**~~ **Resuelto.** | — (cerrado) | La marca exportó los vectores oficiales; integrados en FE-16 (wordmark, isotipo, patrón). Solo queda pendiente un favicon dedicado, de reemplazo trivial. |
 | R7 | **Imágenes en disco local:** sin backup, se pierden si se recrea el contenedor/servidor; no escala a varias instancias. | Medio | `UPLOAD_DIR` configurable y aislado del código; el modelo guarda `storage_key` (no una URL absoluta), de modo que migrar a S3/Cloudinary en la entrega 2 solo cambia el constructor de URLs y el `image-processor`. |
 | R8 | **Sin inventario real:** dos clientes pueden pedir por chat la última pieza. | Aceptado por diseño | El cierre es manual por WhatsApp; la administradora confirma disponibilidad al responder. Documentado como decisión de negocio, no como defecto. |
 | R9 | **Contraste accidental con `#d18498`** al maquetar, rompiendo WCAG AA. | Medio | Comentario obligatorio en `tokens.css`, criterio de aceptación verificable por `grep` en FE-2 y revisión en FE-15. |
@@ -1296,7 +1287,7 @@ Fuera de alcance: e2e con navegador. El flujo crítico (texto y URL del mensaje)
 | R13 | **Inconsistencia de tallas por grupo (D9):** una pijama con talla «37» en el catálogo público. | Alto (credibilidad) | Tres capas: filtrado en el select del admin (FE-12), validación en el servicio con 409 útil (BE-12/BE-13/BE-14), y trigger en la base de datos como red final (BE-4). La suite de integración prueba las tres. |
 | R14 | **Fricción al mover un producto entre categorías de distinto tallaje:** el bloqueo con 409 puede sentirse como un muro. | Bajo | El diálogo de FE-12 da la salida en dos clics (borrar variantes conflictivas y mover). Se prefiere fricción explícita a pérdida silenciosa de datos. |
 | R15 | **Tallas de pantuflas por rango vs individuales (Q10).** | Bajo | La lista de tallas es CRUD desde el panel; pasar a `35-36 / 37-38 / 39-40` no toca código. |
-| R16 | **Cuarto camino de escritura sin trigger (D9, hallazgo de la revisión 3).** `UPDATE sizes SET size_group = ...` por SQL directo puede dejar variantes inconsistentes; a diferencia de los otros tres caminos, este no tiene red de seguridad en la base de datos, solo en el servicio (BE-14). | Medio (integridad de datos si se escribe `sizes` fuera de la API) | Hoy la invariante se sostiene por la API (`findConflictsIfSizeGroupChanges`, 409 `INCOMPATIBLE_SIZE_GROUP`). Propuesta **no aprobada**: tarea BE-18, cuarto constraint trigger sobre `sizes`. Ver D9. |
+| R16 | ~~**Cuarto camino de escritura sin trigger (D9, hallazgo de la revisión 3).**~~ **Resuelto.** `UPDATE sizes SET size_group = ...` por SQL directo ya no puede dejar variantes inconsistentes. | — (cerrado) | Tarea BE-18 ejecutada: `trg_size_group_change` (migración `002_size_group_sizes_trigger.sql`) cubre el cuarto camino, verificado con test de integración. Ver D9. |
 
 ---
 
@@ -1350,7 +1341,7 @@ A diferencia de las revisiones 1 y 2, esta revisión **no responde a decisiones 
 | Cambio | Dónde |
 |---|---|
 | Documentado un **cuarto camino de escritura** que los tres constraint triggers de D9 no cubren: `UPDATE sizes SET size_group = ...` (cambiar el grupo de una talla, no de una categoría) no tiene trigger sobre la tabla `sizes`. Hoy la invariante se sostiene **solo por la API**, vía `findConflictsIfSizeGroupChanges` (BE-14) — no hay red de seguridad en base de datos para este camino como sí la hay para los otros tres | D9, Modelo de datos |
-| Nueva tarea **BE-18 — PROPUESTA, NO APROBADA**: cuarto constraint trigger sobre `sizes`, reutilizando `assert_variant_size_group()` con una rama para `TG_TABLE_NAME = 'sizes'`. No ejecutar sin luz verde explícita del usuario | Tareas — Backend |
+| Tarea **BE-18** (propuesta en la revisión 3): cuarto constraint trigger sobre `sizes`, reutilizando `assert_variant_size_group()` con una rama para `TG_TABLE_NAME = 'sizes'`. **✅ Ejecutado en la revisión 4** — migración `002_size_group_sizes_trigger.sql`, ver actualización en «Tareas — Backend» | Tareas — Backend |
 | Nuevo riesgo **R16** | Riesgos |
 
 ### Lo que **no** cambió

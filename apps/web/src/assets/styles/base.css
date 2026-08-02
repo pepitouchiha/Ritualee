@@ -146,6 +146,36 @@ a[aria-disabled='true'] {
   color: var(--rt-wine-600);
 }
 
+/*
+ * Marca de agua del isotipo para espacios sin foto (tarjeta de catalogo,
+ * galeria de producto): en vez de un bloque rosa vacio, deja el sello de la
+ * marca. El color de referencia es `--rt-icon`, inyectado desde el
+ * componente via `:style` (un SVG externo por `url()` no puede tomar
+ * `currentColor` del CSS del documento).
+ */
+.rt-media-placeholder {
+  position: relative;
+}
+
+.rt-media-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34%;
+  aspect-ratio: 1;
+  background-color: var(--rt-rose-400);
+  opacity: 0.6;
+  -webkit-mask-image: var(--rt-icon);
+  mask-image: var(--rt-icon);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
 /* --- Estados de carga / error / vacio ------------------------------------ */
 
 .rt-state {

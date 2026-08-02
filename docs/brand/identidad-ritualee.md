@@ -18,7 +18,7 @@ Extraído de `MANUAL DE IDENTIDAD - RITUALEÉ.pdf` (20 páginas). Este documento
 - **Área de respeto:** definida por una unidad X; ningún elemento debe invadirla. No reducirla.
 - **Versiones de color:** el logo funciona en vino sobre fondos claros y en blanco sobre fondos rosa medio/vino. En dorado para aplicaciones físicas (letrero, empaque, hangtag).
 
-> Los assets vectoriales existen dentro del PDF (páginas 5, 6 y 8 son vectores, no imágenes). Falta exportarlos limpios a `.svg` para usarlos en la web — ver tarea pendiente en el plan.
+> **Resuelto.** La marca exportó los vectores oficiales (`LOGO RITUALEE_{BLANCO,NEGRO,ROSA}.svg`, `ISOTIPO_{BLANCO,COLOR,NEGRO}.svg`), ya integrados en `apps/web/src/assets/brand/{wordmark,isotype,pattern}.svg` (FE-16, Q8 de `docs/plan/01-catalogo-y-pedido-whatsapp.md`). El header usa el lockup horizontal de la página 8 del manual (isotipo a la izquierda + logotipo), medido sobre el propio PDF.
 
 ## Paleta cromática
 

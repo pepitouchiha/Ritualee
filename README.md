@@ -1,6 +1,6 @@
 # Ritualeé — ecommerce
 
-Catálogo público y pedido por WhatsApp. Monorepo TypeScript con npm workspaces.
+Catálogo público y pedido por WhatsApp. Monorepo TypeScript con pnpm workspaces.
 
 La especificación viva del proyecto es `docs/plan/01-catalogo-y-pedido-whatsapp.md`
 (la edita únicamente el agente `planner`). La identidad visual está en
@@ -14,54 +14,74 @@ La especificación viva del proyecto es `docs/plan/01-catalogo-y-pedido-whatsapp
 | ------------------------------------------------------- | --------------------------------------- |
 | Raíz del monorepo (tooling, tsconfig, eslint, prettier) | ✅ BE-1                                 |
 | `packages/shared` (`@ritualee/shared`)                  | ✅ BE-2 — tipos del contrato y regla D9 |
-| `apps/api` (`@ritualee/api`)                            | ✅ BE-3 … BE-16 — API completa          |
-| `apps/web` (`@ritualee/web`)                            | 🚧 en curso (`frontend-coder`, FE-1…)   |
+| `apps/api` (`@ritualee/api`)                            | ✅ BE-3 … BE-18 — API completa, verificada contra PostgreSQL real |
+| `apps/web` (`@ritualee/web`)                            | ✅ FE-1 … FE-16 — storefront y panel admin completos, assets de marca reales (Q8) |
 
-> **Pendiente de verificar contra PostgreSQL.** El backend se escribió y
-> tipó completo, pero en la máquina de desarrollo **no había Docker instalado**,
-> así que las migraciones, el seed y la suite de integración **nunca llegaron a
-> ejecutarse**. Cuando Docker esté disponible, corre la lista de «Verificación»
-> más abajo antes de dar el backend por bueno.
+Verificado extremo a extremo: `docker compose up -d db`, migraciones, seed
+`--demo`, `pnpm run dev` (API + web) y navegación real del storefront con
+datos de PostgreSQL. `apps/api` y `apps/web` también tienen Dockerfile propio
+para desplegar el stack completo en contenedores (ver «Docker» más abajo).
 
 ---
 
 ## Requisitos
 
-- **Node.js ≥ 22** (probado en 24 LTS) y **npm ≥ 10**.
-- **Docker Desktop** (para PostgreSQL 16).
+- **Node.js ≥ 22** (probado en 24 LTS) y **pnpm ≥ 11** (`corepack enable` o
+  `npm install -g pnpm` si no lo tienes).
+- **Docker Desktop** (para PostgreSQL 16, y opcionalmente para correr toda la
+  app en contenedores).
 
 ## Puesta en marcha
 
 ```bash
 # 1. Dependencias de todos los workspaces
-npm install
+pnpm install
 
 # 2. Variables de entorno
 cp .env.example .env        # en PowerShell: Copy-Item .env.example .env
 #    edita .env: contraseña de Postgres, JWT_SECRET, WHATSAPP_PHONE, ADMIN_*
 
-# 3. Base de datos
-npm run db:up               # docker compose up -d
-npm run db:migrate
-npm run db:seed             # añade --demo para datos de ejemplo
+# 3. Base de datos (solo Postgres en Docker; API y web corren con pnpm)
+pnpm run db:up               # docker compose up -d db
+pnpm run db:migrate
+pnpm run db:seed             # añade --demo para datos de ejemplo
 
 # 4. Desarrollo
-npm run dev                 # API + web en paralelo
+pnpm run dev                 # API + web en paralelo
 ```
+
+## Docker (stack completo)
+
+`docker-compose.yml` también levanta la API y el web como contenedores propios
+(`apps/api/Dockerfile`, `apps/web/Dockerfile` con Nginx), útil para probar el
+build de producción sin instalar Node localmente:
+
+```bash
+docker compose up -d          # db + api + web
+docker compose logs -f api    # logs de un servicio puntual
+docker compose down           # detener todo
+```
+
+Para desarrollo del día a día es más rápido levantar solo `db` con Docker y
+correr `api`/`web` con `pnpm run dev` (recarga en caliente); el stack completo
+en contenedores es para verificar el build de producción, no para iterar.
 
 ## Scripts de la raíz
 
-| Script                                        | Qué hace                                                      |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                                 | Levanta API y web en paralelo (`concurrently`)                |
-| `npm run dev:api` / `npm run dev:web`         | Levanta solo uno de los dos                                   |
-| `npm run build`                               | Compila `@ritualee/shared` y luego el resto de workspaces     |
-| `npm run typecheck`                           | `tsc --noEmit` en cada workspace que lo defina                |
-| `npm run lint`                                | ESLint 9 (flat config) sobre todo el repo, `--max-warnings=0` |
-| `npm run format` / `format:check`             | Prettier                                                      |
-| `npm test`                                    | Tests de cada workspace (vitest)                              |
-| `npm run db:up` / `db:down`                   | Contenedor de PostgreSQL                                      |
-| `npm run db:migrate` / `db:seed` / `db:reset` | Migraciones y semillas                                        |
+| Script                                          | Qué hace                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| `pnpm run dev`                                  | Levanta API y web en paralelo (`concurrently`)                      |
+| `pnpm run dev:api` / `dev:web`                  | Levanta solo uno de los dos                                         |
+| `pnpm run build`                                | Compila `@ritualee/shared`. `apps/api`/`apps/web` se compilan con su propio `pnpm -F <paquete> build` (o vía `predev`/`prebuild`) |
+| `pnpm run typecheck`                            | `tsc --noEmit` en cada workspace que lo defina (`pnpm -r`)          |
+| `pnpm run lint`                                 | ESLint 9 (flat config) sobre todo el repo, `--max-warnings=0`       |
+| `pnpm run format` / `format:check`              | Prettier                                                             |
+| `pnpm test`                                     | Tests de cada workspace (vitest, `pnpm -r`)                         |
+| `pnpm run db:up` / `db:down`                    | `docker compose up -d db` / `down`                                   |
+| `pnpm run db:migrate` / `db:seed` / `db:reset`  | Migraciones y semillas (delegan a `apps/api`)                        |
+
+Para un workspace puntual: `pnpm -F @ritualee/api <script>` o
+`pnpm -F @ritualee/web <script>` (equivalente al `-w` de npm).
 
 ## Variables de entorno
 
@@ -115,7 +135,9 @@ Express 5 + `pg` con SQL parametrizado. Sin ORM.
 
 ```
 apps/api/
-├─ db/migrations/001_init.sql   # esquema versionado (nunca se edita una aplicada)
+├─ db/migrations/*.sql          # esquema versionado (nunca se edita una aplicada)
+│  ├─ 001_init.sql                  # esquema completo inicial
+│  └─ 002_size_group_sizes_trigger.sql  # cuarto constraint trigger de D9 (BE-18)
 └─ src/
    ├─ index.ts / app.ts         # bootstrap y composición de Express
    ├─ config/env.ts             # validación de entorno con zod (falla al arrancar)
@@ -173,7 +195,7 @@ cada archivo **en su propia transacción**. Es idempotente.
 
 - Un cambio de esquema es **siempre** un archivo nuevo (`002_*.sql`, `003_*.sql`).
 - **Nunca** se edita una migración ya aplicada.
-- `npm run db:reset` borra el esquema y lo reconstruye; está bloqueado con
+- `pnpm run db:reset` borra el esquema y lo reconstruye; está bloqueado con
   `NODE_ENV=production`.
 
 ### `@ritualee/shared`
@@ -191,21 +213,59 @@ Se consume compilado (`dist/`), así que **hay que construirlo antes de arrancar
 los apps**:
 
 ```bash
-npm run build -w @ritualee/shared
-npm test  -w @ritualee/shared
+pnpm -F @ritualee/shared build
+pnpm -F @ritualee/shared test
 ```
 
 `apps/api` lo construye solo en sus scripts `predev` / `prebuild` (riesgo R11).
+
+### `@ritualee/web`
+
+Vue 3 + Vite, Pinia y Vue Router. CSS plano con tokens de marca (sin
+framework de UI).
+
+```
+apps/web/
+├─ public/fonts/         # Bodoni Moda + Questrial self-hosted (.woff2)
+└─ src/
+   ├─ assets/
+   │  ├─ brand/           # wordmark.svg, isotype.svg, pattern.svg (vectores reales del manual)
+   │  └─ styles/          # tokens.css, typography.css, base.css
+   ├─ components/
+   │  ├─ storefront/      # catálogo, producto, carrito
+   │  └─ admin/           # panel de administración
+   ├─ views/               storefront/ y admin/
+   ├─ stores/               cart.ts, auth.ts, config.ts, toast.ts (Pinia)
+   ├─ services/             http.ts + un cliente por dominio (catalog, cart, admin, config)
+   └─ composables/          useAsync, useCart, useWhatsAppCheckout, useSizeOptions
+```
+
+- **Assets de marca (Q8, resuelta).** `wordmark.svg` e `isotype.svg` llevan el
+  color fijo en el propio archivo (no `currentColor`): se referencian con
+  `<img :src="...">`, y un SVG externo cargado así queda aislado del CSS del
+  documento. El header usa el lockup horizontal de la página 8 del manual
+  (isotipo a la izquierda + logotipo); los espacios sin foto de producto
+  (`ProductCard.vue`, `ProductGallery.vue`) muestran el isotipo como marca de
+  agua (`.rt-media-placeholder` en `base.css`) en vez de un bloque vacío.
+- **Disponibilidad (D1) y grupos de talla (D9).** El frontend nunca recalcula
+  estas reglas: consume `isSoldOut` e `isSizeAllowedForCategory()` ya
+  resueltos desde `@ritualee/shared` / la API.
+- **Checkout por WhatsApp (D2/D3).** El carrito vive en `localStorage`
+  (snapshot denormalizado); `POST /api/v1/cart/validate` lo revalida al
+  entrar a `/carrito`. El mensaje se arma con funciones puras de
+  `@ritualee/shared/whatsapp.ts` y abre `wa.me` con un `<a href>`
+  precomputado (nunca `window.open` tras un `await`, para no perder el gesto
+  del usuario en Safari/Chrome iOS).
 
 ---
 
 ## Verificación
 
 ```bash
-npm run typecheck        # tsc --noEmit en todos los workspaces
-npm run lint             # ESLint 9, --max-warnings=0
-npm test                 # vitest en todos los workspaces
-npm run build            # compila shared + api (+ web)
+pnpm run typecheck       # tsc --noEmit / vue-tsc en todos los workspaces
+pnpm run lint            # ESLint 9, --max-warnings=0
+pnpm test                # vitest en todos los workspaces
+pnpm run build           # compila shared (api/web tienen su propio build)
 ```
 
 Los tests del backend se dividen en dos grupos:
@@ -220,13 +280,17 @@ Los tests del backend se dividen en dos grupos:
 Con Docker disponible, la verificación completa del backend es:
 
 ```bash
-npm run db:up                     # el contenedor debe quedar (healthy)
+pnpm run db:up                    # docker compose up -d db; el contenedor debe quedar (healthy)
 docker compose ps                 # comprobar el healthcheck
-npm run db:migrate                # y otra vez: debe decir "sin migraciones pendientes"
-npm run db:seed -- --demo         # 11 tallas, 5 colores, 4 categorías, 6 productos
-npm test -w @ritualee/api         # ~150 tests, ninguno saltado
-npm run dev:api                   # GET http://localhost:3000/health -> { "db": "up" }
+pnpm run db:migrate               # y otra vez: debe decir "sin migraciones pendientes"
+pnpm run db:seed -- --demo        # 11 tallas, 5 colores, 4 categorías, 6 productos
+pnpm -F @ritualee/api test        # tests de integración, ninguno saltado
+pnpm run dev:api                  # GET http://localhost:3000/health -> { "db": "up" }
 ```
+
+Esta secuencia ya se corrió de punta a punta contra un Postgres real (no es
+solo la teoría del plan): migraciones, seed `--demo` y ambos dev servers
+levantan sin errores.
 
 La base de pruebas (`ritualee_test`, variable `DATABASE_URL_TEST`) la crea el
 propio `globalSetup` de vitest si no existe; entre tests se truncan todas las

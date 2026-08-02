@@ -2,6 +2,8 @@
 import type { ProductImageDto } from '@ritualee/shared';
 import { computed, ref, watch } from 'vue';
 
+import isotype from '@/assets/brand/isotype.svg';
+
 const props = withDefaults(
   defineProps<{
     images: ProductImageDto[];
@@ -39,7 +41,12 @@ watch(visibleImages, () => {
         :height="activeImage.height"
         class="gallery__image"
       />
-      <div v-else class="gallery__image gallery__image--placeholder" aria-hidden="true" />
+      <div
+        v-else
+        class="gallery__image gallery__image--placeholder rt-media-placeholder"
+        :style="{ '--rt-icon': `url(${isotype})` }"
+        aria-hidden="true"
+      />
     </figure>
 
     <ul v-if="visibleImages.length > 1" class="gallery__thumbs">

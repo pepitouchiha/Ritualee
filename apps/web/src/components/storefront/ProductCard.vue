@@ -4,6 +4,8 @@ import { formatCop } from '@ritualee/shared';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 
+import isotype from '@/assets/brand/isotype.svg';
+
 import ColorSwatch from './ColorSwatch.vue';
 
 const props = defineProps<{ product: ProductListItemDto }>();
@@ -28,7 +30,12 @@ const extraColors = computed(() => Math.max(0, props.product.colors.length - 5))
           loading="lazy"
           decoding="async"
         />
-        <div v-else class="card__image card__image--placeholder" aria-hidden="true" />
+        <div
+          v-else
+          class="card__image card__image--placeholder rt-media-placeholder"
+          :style="{ '--rt-icon': `url(${isotype})` }"
+          aria-hidden="true"
+        />
 
         <span v-if="product.isSoldOut" class="card__badge rt-badge">Agotado</span>
       </div>
